@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JavaScript Trivia Game</title>
+    <title>Ultimate Trivia Game</title>
     <style>
         * {
             margin: 0;
@@ -26,7 +26,7 @@
             backdrop-filter: blur(10px);
             border-radius: 20px;
             padding: 2rem;
-            max-width: 600px;
+            max-width: 700px;
             width: 90%;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
             border: 1px solid rgba(255, 255, 255, 0.2);
@@ -58,12 +58,28 @@
 
         .question-container {
             margin-bottom: 2rem;
+            min-height: 300px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
         }
 
         .question-number {
             color: #667eea;
             font-weight: bold;
-            margin-bottom: 0.5rem;
+        }
+
+        .question-type {
+            background: #667eea;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
         }
 
         .question {
@@ -87,6 +103,7 @@
             cursor: pointer;
             transition: all 0.3s ease;
             font-size: 1rem;
+            position: relative;
         }
 
         .option:hover {
@@ -111,6 +128,117 @@
             background: #f44336;
             color: white;
             border-color: #f44336;
+        }
+
+        .checkbox {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #667eea;
+            border-radius: 4px;
+            margin-right: 10px;
+            position: relative;
+            vertical-align: middle;
+        }
+
+        .checkbox.checked::after {
+            content: '✓';
+            position: absolute;
+            top: -2px;
+            left: 2px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .option.selected .checkbox {
+            background: white;
+            border-color: white;
+        }
+
+        .option.selected .checkbox::after {
+            color: #667eea;
+        }
+
+        .true-false {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .true-false .option {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            padding: 1.5rem;
+        }
+
+        .drag-drop-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .drag-items, .drop-zones {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            border: 2px dashed #dee2e6;
+        }
+
+        .drag-items h4, .drop-zones h4 {
+            text-align: center;
+            margin-bottom: 1rem;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .drag-item {
+            background: #667eea;
+            color: white;
+            padding: 0.8rem;
+            margin: 0.5rem 0;
+            border-radius: 8px;
+            cursor: grab;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .drag-item:hover {
+            background: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .drag-item.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        .drop-zone {
+            background: white;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .drop-zone.drag-over {
+            border-color: #667eea;
+            background: #e3f2fd;
+        }
+
+        .drop-zone.filled {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
         }
 
         .controls {
@@ -188,12 +316,19 @@
         .pulse {
             animation: pulse 0.5s ease-in-out;
         }
+
+        .instruction {
+            font-style: italic;
+            color: #666;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
     <div class="game-container">
         <div class="header">
-            <h1 class="title">🚀 JavaScript Trivia</h1>
+            <h1 class="title">🌟 Ultimate Trivia</h1>
             <div class="progress-bar">
                 <div class="progress-fill" id="progressBar"></div>
             </div>
@@ -201,25 +336,28 @@
 
         <div class="score-board">
             <div>Score: <span id="score">0</span></div>
-            <div>Question: <span id="currentQ">1</span> / <span id="totalQ">10</span></div>
+            <div>Question: <span id="currentQ">1</span> / <span id="totalQ">12</span></div>
         </div>
 
         <div id="gameArea">
             <div class="question-container">
-                <div class="question-number" id="questionNumber">Question 1</div>
+                <div class="question-header">
+                    <div class="question-number" id="questionNumber">Question 1</div>
+                    <div class="question-type" id="questionType">Single Choice</div>
+                </div>
+                <div class="instruction" id="instruction"></div>
                 <div class="question" id="questionText"></div>
-                <div class="options" id="optionsContainer"></div>
+                <div id="answerArea"></div>
             </div>
 
             <div class="controls">
                 <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Next Question</button>
-                <button class="btn" id="restartBtn" onclick="restartGame()" style="display: none;">Play Again</button>
             </div>
         </div>
 
         <div id="resultsArea" style="display: none;">
             <div class="results">
-                <div class="final-score">Final Score: <span id="finalScore"></span>/10</div>
+                <div class="final-score">Final Score: <span id="finalScore"></span>/12</div>
                 <div class="grade" id="gradeDisplay"></div>
                 <button class="btn" onclick="restartGame()">Play Again</button>
             </div>
@@ -228,118 +366,321 @@
 
     <script>
         const questions = [
+            // Single Choice Questions
             {
-                question: "What does 'typeof null' return in JavaScript?",
-                options: ["null", "undefined", "object", "boolean"],
-                correct: 2
+                type: 'single',
+                question: "What is the capital of Australia?",
+                instruction: "Select one answer",
+                options: ["Sydney", "Melbourne", "Brisbane", "Canberra"],
+                correct: [3]
             },
             {
-                question: "Which method is used to add an element to the end of an array?",
-                options: ["push()", "pop()", "shift()", "unshift()"],
-                correct: 0
+                type: 'single',
+                question: "Which planet is known as the Red Planet?",
+                instruction: "Select one answer",
+                options: ["Venus", "Mars", "Jupiter", "Saturn"],
+                correct: [1]
             },
             {
-                question: "What is the result of '3' + 2 in JavaScript?",
-                options: ["5", "'32'", "32", "Error"],
-                correct: 1
+                type: 'single',
+                question: "Who painted the Mona Lisa?",
+                instruction: "Select one answer",
+                options: ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Michelangelo"],
+                correct: [2]
+            },
+
+            // Multiple Choice Questions
+            {
+                type: 'multiple',
+                question: "Which of these are programming languages?",
+                instruction: "Select all correct answers",
+                options: ["Python", "HTML", "JavaScript", "CSS", "Java"],
+                correct: [0, 2, 4]
             },
             {
-                question: "Which keyword is used to create a constant in JavaScript?",
-                options: ["var", "let", "const", "final"],
-                correct: 2
+                type: 'multiple',
+                question: "Which of these are mammals?",
+                instruction: "Select all correct answers",
+                options: ["Dolphin", "Shark", "Whale", "Octopus", "Bat"],
+                correct: [0, 2, 4]
             },
             {
-                question: "What does the '===' operator do?",
-                options: ["Assigns a value", "Checks equality with type coercion", "Checks strict equality", "Compares references"],
-                correct: 2
+                type: 'multiple',
+                question: "Which of these countries are in Europe?",
+                instruction: "Select all correct answers",
+                options: ["Brazil", "France", "Japan", "Germany", "Italy"],
+                correct: [1, 3, 4]
+            },
+
+            // True/False Questions
+            {
+                type: 'trueFalse',
+                question: "The Great Wall of China is visible from space with the naked eye.",
+                instruction: "Select True or False",
+                correct: [1] // False
             },
             {
-                question: "Which method converts a JSON string to a JavaScript object?",
-                options: ["JSON.stringify()", "JSON.parse()", "Object.parse()", "String.toObject()"],
-                correct: 1
+                type: 'trueFalse',
+                question: "Honey never spoils.",
+                instruction: "Select True or False",
+                correct: [0] // True
             },
             {
-                question: "What is a closure in JavaScript?",
-                options: ["A way to close the browser", "A function with access to outer scope", "A type of loop", "An error handling mechanism"],
-                correct: 1
+                type: 'trueFalse',
+                question: "Lightning never strikes the same place twice.",
+                instruction: "Select True or False",
+                correct: [1] // False
+            },
+
+            // Drag and Drop Questions
+            {
+                type: 'dragDrop',
+                question: "Match each country with its capital city:",
+                instruction: "Drag each country to its correct capital",
+                dragItems: ["France", "Japan", "Egypt"],
+                dropZones: ["Paris", "Tokyo", "Cairo"],
+                correct: {"France": "Paris", "Japan": "Tokyo", "Egypt": "Cairo"}
             },
             {
-                question: "Which event occurs when a user clicks on an HTML element?",
-                options: ["onmouseclick", "onmouseover", "onclick", "onhover"],
-                correct: 2
+                type: 'dragDrop',
+                question: "Match each animal with its habitat:",
+                instruction: "Drag each animal to its natural habitat",
+                dragItems: ["Penguin", "Camel", "Frog"],
+                dropZones: ["Desert", "Pond", "Antarctica"],
+                correct: {"Penguin": "Antarctica", "Camel": "Desert", "Frog": "Pond"}
             },
             {
-                question: "What does 'NaN' stand for?",
-                options: ["Null and Null", "Not a Number", "New Array Node", "Next Available Number"],
-                correct: 1
-            },
-            {
-                question: "Which method removes the last element from an array?",
-                options: ["pop()", "push()", "shift()", "splice()"],
-                correct: 0
+                type: 'dragDrop',
+                question: "Match each invention with its inventor:",
+                instruction: "Drag each invention to its inventor",
+                dragItems: ["Light Bulb", "Telephone", "Computer"],
+                dropZones: ["Alexander Graham Bell", "Thomas Edison", "Charles Babbage"],
+                correct: {"Light Bulb": "Thomas Edison", "Telephone": "Alexander Graham Bell", "Computer": "Charles Babbage"}
             }
         ];
 
         let currentQuestion = 0;
         let score = 0;
-        let selectedOption = null;
+        let userAnswers = [];
 
         function loadQuestion() {
             const question = questions[currentQuestion];
             document.getElementById('questionNumber').textContent = `Question ${currentQuestion + 1}`;
+            document.getElementById('questionType').textContent = getTypeDisplay(question.type);
+            document.getElementById('instruction').textContent = question.instruction;
             document.getElementById('questionText').textContent = question.question;
             document.getElementById('currentQ').textContent = currentQuestion + 1;
             
-            const optionsContainer = document.getElementById('optionsContainer');
-            optionsContainer.innerHTML = '';
+            const answerArea = document.getElementById('answerArea');
+            answerArea.innerHTML = '';
+            userAnswers = [];
+            
+            if (question.type === 'single') {
+                loadSingleChoice(question, answerArea);
+            } else if (question.type === 'multiple') {
+                loadMultipleChoice(question, answerArea);
+            } else if (question.type === 'trueFalse') {
+                loadTrueFalse(question, answerArea);
+            } else if (question.type === 'dragDrop') {
+                loadDragDrop(question, answerArea);
+            }
+            
+            document.getElementById('nextBtn').disabled = true;
+            updateProgress();
+        }
+
+        function getTypeDisplay(type) {
+            const types = {
+                'single': 'Single Choice',
+                'multiple': 'Multiple Choice',
+                'trueFalse': 'True/False',
+                'dragDrop': 'Drag & Drop'
+            };
+            return types[type];
+        }
+
+        function loadSingleChoice(question, container) {
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
             
             question.options.forEach((option, index) => {
                 const optionElement = document.createElement('div');
                 optionElement.className = 'option';
                 optionElement.textContent = option;
-                optionElement.onclick = () => selectOption(index, optionElement);
-                optionsContainer.appendChild(optionElement);
+                optionElement.onclick = () => selectSingle(index, optionElement);
+                optionsDiv.appendChild(optionElement);
             });
             
-            selectedOption = null;
-            document.getElementById('nextBtn').disabled = true;
-            updateProgress();
+            container.appendChild(optionsDiv);
         }
 
-        function selectOption(index, element) {
-            // Remove previous selections
+        function loadMultipleChoice(question, container) {
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.innerHTML = `<span class="checkbox" id="cb-${index}"></span>${option}`;
+                optionElement.onclick = () => toggleMultiple(index, optionElement);
+                optionsDiv.appendChild(optionElement);
+            });
+            
+            container.appendChild(optionsDiv);
+        }
+
+        function loadTrueFalse(question, container) {
+            const tfDiv = document.createElement('div');
+            tfDiv.className = 'true-false options';
+            
+            const trueOption = document.createElement('div');
+            trueOption.className = 'option';
+            trueOption.textContent = '✓ TRUE';
+            trueOption.onclick = () => selectSingle(0, trueOption);
+            
+            const falseOption = document.createElement('div');
+            falseOption.className = 'option';
+            falseOption.textContent = '✗ FALSE';
+            falseOption.onclick = () => selectSingle(1, falseOption);
+            
+            tfDiv.appendChild(trueOption);
+            tfDiv.appendChild(falseOption);
+            container.appendChild(tfDiv);
+        }
+
+        function loadDragDrop(question, container) {
+            const dragDropDiv = document.createElement('div');
+            dragDropDiv.className = 'drag-drop-container';
+            
+            const dragItemsDiv = document.createElement('div');
+            dragItemsDiv.className = 'drag-items';
+            dragItemsDiv.innerHTML = '<h4>Drag Items</h4>';
+            
+            question.dragItems.forEach((item, index) => {
+                const dragItem = document.createElement('div');
+                dragItem.className = 'drag-item';
+                dragItem.textContent = item;
+                dragItem.draggable = true;
+                dragItem.dataset.item = item;
+                dragItem.addEventListener('dragstart', handleDragStart);
+                dragItem.addEventListener('dragend', handleDragEnd);
+                dragItemsDiv.appendChild(dragItem);
+            });
+            
+            const dropZonesDiv = document.createElement('div');
+            dropZonesDiv.className = 'drop-zones';
+            dropZonesDiv.innerHTML = '<h4>Drop Zones</h4>';
+            
+            question.dropZones.forEach((zone, index) => {
+                const dropZone = document.createElement('div');
+                dropZone.className = 'drop-zone';
+                dropZone.textContent = zone;
+                dropZone.dataset.zone = zone;
+                dropZone.addEventListener('dragover', handleDragOver);
+                dropZone.addEventListener('drop', handleDrop);
+                dropZonesDiv.appendChild(dropZone);
+            });
+            
+            dragDropDiv.appendChild(dragItemsDiv);
+            dragDropDiv.appendChild(dropZonesDiv);
+            container.appendChild(dragDropDiv);
+            
+            userAnswers = {};
+        }
+
+        function selectSingle(index, element) {
             document.querySelectorAll('.option').forEach(opt => {
                 opt.classList.remove('selected');
             });
             
-            // Select current option
             element.classList.add('selected');
-            selectedOption = index;
+            userAnswers = [index];
             document.getElementById('nextBtn').disabled = false;
             
-            // Add pulse animation
             element.classList.add('pulse');
             setTimeout(() => element.classList.remove('pulse'), 500);
         }
 
-        function nextQuestion() {
-            if (selectedOption === null) return;
+        function toggleMultiple(index, element) {
+            const checkbox = element.querySelector('.checkbox');
             
-            const question = questions[currentQuestion];
-            const options = document.querySelectorAll('.option');
+            if (element.classList.contains('selected')) {
+                element.classList.remove('selected');
+                checkbox.classList.remove('checked');
+                userAnswers = userAnswers.filter(i => i !== index);
+            } else {
+                element.classList.add('selected');
+                checkbox.classList.add('checked');
+                userAnswers.push(index);
+            }
             
-            // Show correct/incorrect answers
-            options.forEach((option, index) => {
-                if (index === question.correct) {
-                    option.classList.add('correct');
-                } else if (index === selectedOption && index !== question.correct) {
-                    option.classList.add('incorrect');
+            document.getElementById('nextBtn').disabled = userAnswers.length === 0;
+            
+            element.classList.add('pulse');
+            setTimeout(() => element.classList.remove('pulse'), 500);
+        }
+
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.dataset.item);
+            e.target.classList.add('dragging');
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.target.classList.add('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            const item = e.dataTransfer.getData('text/plain');
+            const zone = e.target.dataset.zone;
+            
+            e.target.classList.remove('drag-over');
+            
+            // Remove item from previous zone if exists
+            Object.keys(userAnswers).forEach(key => {
+                if (userAnswers[key] === zone) {
+                    delete userAnswers[key];
                 }
-                option.onclick = null; // Disable clicking
             });
             
-            // Update score
-            if (selectedOption === question.correct) {
+            // Clear zone if it had an item
+            if (userAnswers[item]) {
+                const prevZone = document.querySelector(`[data-zone="${userAnswers[item]}"]`);
+                if (prevZone) {
+                    prevZone.classList.remove('filled');
+                    prevZone.textContent = userAnswers[item];
+                }
+            }
+            
+            userAnswers[item] = zone;
+            e.target.classList.add('filled');
+            e.target.textContent = `${zone}: ${item}`;
+            
+            const question = questions[currentQuestion];
+            document.getElementById('nextBtn').disabled = Object.keys(userAnswers).length !== question.dragItems.length;
+        }
+
+        function nextQuestion() {
+            const question = questions[currentQuestion];
+            let isCorrect = false;
+            
+            if (question.type === 'single' || question.type === 'trueFalse') {
+                isCorrect = userAnswers.length === 1 && question.correct.includes(userAnswers[0]);
+                showSingleResults(question, isCorrect);
+            } else if (question.type === 'multiple') {
+                isCorrect = arraysEqual(userAnswers.sort(), question.correct.sort());
+                showMultipleResults(question, isCorrect);
+            } else if (question.type === 'dragDrop') {
+                isCorrect = checkDragDropCorrect(question, userAnswers);
+                showDragDropResults(question, isCorrect);
+            }
+            
+            if (isCorrect) {
                 score++;
                 document.getElementById('score').textContent = score;
             }
@@ -349,14 +690,77 @@
             if (currentQuestion < questions.length) {
                 setTimeout(() => {
                     loadQuestion();
-                }, 1500);
+                }, 2000);
             } else {
                 setTimeout(() => {
                     showResults();
-                }, 1500);
+                }, 2000);
             }
             
             document.getElementById('nextBtn').disabled = true;
+        }
+
+        function showSingleResults(question, isCorrect) {
+            const options = document.querySelectorAll('.option');
+            options.forEach((option, index) => {
+                if (question.correct.includes(index)) {
+                    option.classList.add('correct');
+                } else if (userAnswers.includes(index) && !question.correct.includes(index)) {
+                    option.classList.add('incorrect');
+                }
+                option.onclick = null;
+            });
+        }
+
+        function showMultipleResults(question, isCorrect) {
+            const options = document.querySelectorAll('.option');
+            options.forEach((option, index) => {
+                if (question.correct.includes(index)) {
+                    option.classList.add('correct');
+                } else if (userAnswers.includes(index)) {
+                    option.classList.add('incorrect');
+                }
+                option.onclick = null;
+            });
+        }
+
+        function showDragDropResults(question, isCorrect) {
+            const dropZones = document.querySelectorAll('.drop-zone');
+            dropZones.forEach(zone => {
+                const zoneName = zone.dataset.zone;
+                const correctItem = Object.keys(question.correct).find(item => 
+                    question.correct[item] === zoneName
+                );
+                const userItem = Object.keys(userAnswers).find(item => 
+                    userAnswers[item] === zoneName
+                );
+                
+                if (correctItem === userItem) {
+                    zone.style.background = '#4caf50';
+                    zone.style.borderColor = '#4caf50';
+                } else {
+                    zone.style.background = '#f44336';
+                    zone.style.borderColor = '#f44336';
+                    zone.textContent = `${zoneName}: ${correctItem}`;
+                }
+                zone.style.color = 'white';
+            });
+            
+            // Disable drag functionality
+            document.querySelectorAll('.drag-item').forEach(item => {
+                item.draggable = false;
+                item.style.cursor = 'default';
+            });
+        }
+
+        function checkDragDropCorrect(question, answers) {
+            return Object.keys(question.correct).every(item => 
+                answers[item] === question.correct[item]
+            );
+        }
+
+        function arraysEqual(a, b) {
+            return a.length === b.length && a.every((val, i) => val === b[i]);
         }
 
         function updateProgress() {
@@ -373,13 +777,13 @@
             const gradeDisplay = document.getElementById('gradeDisplay');
             
             if (percentage >= 80) {
-                gradeDisplay.textContent = `🎉 Excellent! You know your JavaScript!`;
+                gradeDisplay.textContent = `🎉 Excellent! You're a trivia master!`;
                 gradeDisplay.className = 'grade excellent';
             } else if (percentage >= 60) {
-                gradeDisplay.textContent = `👍 Good job! Keep practicing!`;
+                gradeDisplay.textContent = `👍 Good job! Keep up the great work!`;
                 gradeDisplay.className = 'grade good';
             } else {
-                gradeDisplay.textContent = `📚 Keep studying! You'll get it!`;
+                gradeDisplay.textContent = `📚 Keep learning! You'll improve with practice!`;
                 gradeDisplay.className = 'grade needs-work';
             }
         }
@@ -387,7 +791,7 @@
         function restartGame() {
             currentQuestion = 0;
             score = 0;
-            selectedOption = null;
+            userAnswers = [];
             document.getElementById('score').textContent = '0';
             document.getElementById('gameArea').style.display = 'block';
             document.getElementById('resultsArea').style.display = 'none';
