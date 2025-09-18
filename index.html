@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Trivia Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            font-weight: bold;
+        }
+
+        .question-container {
+            margin-bottom: 2rem;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .question {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            line-height: 1.4;
+            color: #2c3e50;
+        }
+
+        .options {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+
+        .option.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .controls {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .results {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .final-score {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .grade {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            border-radius: 10px;
+        }
+
+        .grade.excellent { background: #d4edda; color: #155724; }
+        .grade.good { background: #fff3cd; color: #856404; }
+        .grade.needs-work { background: #f8d7da; color: #721c24; }
+
+        .progress-bar {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 8px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1 class="title">🚀 JavaScript Trivia</h1>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div class="score-board">
+            <div>Score: <span id="score">0</span></div>
+            <div>Question: <span id="currentQ">1</span> / <span id="totalQ">10</span></div>
+        </div>
+
+        <div id="gameArea">
+            <div class="question-container">
+                <div class="question-number" id="questionNumber">Question 1</div>
+                <div class="question" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+            </div>
+
+            <div class="controls">
+                <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Next Question</button>
+                <button class="btn" id="restartBtn" onclick="restartGame()" style="display: none;">Play Again</button>
+            </div>
+        </div>
+
+        <div id="resultsArea" style="display: none;">
+            <div class="results">
+                <div class="final-score">Final Score: <span id="finalScore"></span>/10</div>
+                <div class="grade" id="gradeDisplay"></div>
+                <button class="btn" onclick="restartGame()">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "What does 'typeof null' return in JavaScript?",
+                options: ["null", "undefined", "object", "boolean"],
+                correct: 2
+            },
+            {
+                question: "Which method is used to add an element to the end of an array?",
+                options: ["push()", "pop()", "shift()", "unshift()"],
+                correct: 0
+            },
+            {
+                question: "What is the result of '3' + 2 in JavaScript?",
+                options: ["5", "'32'", "32", "Error"],
+                correct: 1
+            },
+            {
+                question: "Which keyword is used to create a constant in JavaScript?",
+                options: ["var", "let", "const", "final"],
+                correct: 2
+            },
+            {
+                question: "What does the '===' operator do?",
+                options: ["Assigns a value", "Checks equality with type coercion", "Checks strict equality", "Compares references"],
+                correct: 2
+            },
+            {
+                question: "Which method converts a JSON string to a JavaScript object?",
+                options: ["JSON.stringify()", "JSON.parse()", "Object.parse()", "String.toObject()"],
+                correct: 1
+            },
+            {
+                question: "What is a closure in JavaScript?",
+                options: ["A way to close the browser", "A function with access to outer scope", "A type of loop", "An error handling mechanism"],
+                correct: 1
+            },
+            {
+                question: "Which event occurs when a user clicks on an HTML element?",
+                options: ["onmouseclick", "onmouseover", "onclick", "onhover"],
+                correct: 2
+            },
+            {
+                question: "What does 'NaN' stand for?",
+                options: ["Null and Null", "Not a Number", "New Array Node", "Next Available Number"],
+                correct: 1
+            },
+            {
+                question: "Which method removes the last element from an array?",
+                options: ["pop()", "push()", "shift()", "splice()"],
+                correct: 0
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedOption = null;
+
+        function loadQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('questionNumber').textContent = `Question ${currentQuestion + 1}`;
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('currentQ').textContent = currentQuestion + 1;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.onclick = () => selectOption(index, optionElement);
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            selectedOption = null;
+            document.getElementById('nextBtn').disabled = true;
+            updateProgress();
+        }
+
+        function selectOption(index, element) {
+            // Remove previous selections
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Select current option
+            element.classList.add('selected');
+            selectedOption = index;
+            document.getElementById('nextBtn').disabled = false;
+            
+            // Add pulse animation
+            element.classList.add('pulse');
+            setTimeout(() => element.classList.remove('pulse'), 500);
+        }
+
+        function nextQuestion() {
+            if (selectedOption === null) return;
+            
+            const question = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            
+            // Show correct/incorrect answers
+            options.forEach((option, index) => {
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === selectedOption && index !== question.correct) {
+                    option.classList.add('incorrect');
+                }
+                option.onclick = null; // Disable clicking
+            });
+            
+            // Update score
+            if (selectedOption === question.correct) {
+                score++;
+                document.getElementById('score').textContent = score;
+            }
+            
+            currentQuestion++;
+            
+            if (currentQuestion < questions.length) {
+                setTimeout(() => {
+                    loadQuestion();
+                }, 1500);
+            } else {
+                setTimeout(() => {
+                    showResults();
+                }, 1500);
+            }
+            
+            document.getElementById('nextBtn').disabled = true;
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showResults() {
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('resultsArea').style.display = 'block';
+            document.getElementById('finalScore').textContent = score;
+            
+            const percentage = (score / questions.length) * 100;
+            const gradeDisplay = document.getElementById('gradeDisplay');
+            
+            if (percentage >= 80) {
+                gradeDisplay.textContent = `🎉 Excellent! You know your JavaScript!`;
+                gradeDisplay.className = 'grade excellent';
+            } else if (percentage >= 60) {
+                gradeDisplay.textContent = `👍 Good job! Keep practicing!`;
+                gradeDisplay.className = 'grade good';
+            } else {
+                gradeDisplay.textContent = `📚 Keep studying! You'll get it!`;
+                gradeDisplay.className = 'grade needs-work';
+            }
+        }
+
+        function restartGame() {
+            currentQuestion = 0;
+            score = 0;
+            selectedOption = null;
+            document.getElementById('score').textContent = '0';
+            document.getElementById('gameArea').style.display = 'block';
+            document.getElementById('resultsArea').style.display = 'none';
+            loadQuestion();
+        }
+
+        // Initialize the game
+        document.getElementById('totalQ').textContent = questions.length;
+        loadQuestion();
+    </script>
+</body>
+</html>
